@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gala El Jireh - Dios Proveerá</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark-bg: #05070a;
+            --card-bg: #0f1218;
+        }
+        body {
+            background-color: var(--dark-bg);
+            color: #e2e8f0;
+            font-family: 'Montserrat', sans-serif;
+            background-image: radial-gradient(circle at top right, #1a202c 0%, #05070a 100%);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .gold-text { color: var(--gold); }
+        .btn-primary {
+            background: linear-gradient(135deg, #b8860b 0%, #d4af37 100%);
+            color: #000;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+        }
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            border-radius: 20px;
+        }
+        .cat-btn {
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            color: #64748b;
+        }
+        .cat-btn.active {
+            border-color: var(--gold);
+            color: var(--gold);
+            font-weight: bold;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="min-h-screen pb-24">
+
+    <!-- Navbar -->
+    <nav class="p-6 flex justify-between items-center max-w-6xl mx-auto">
+        <div class="text-xl font-cinzel font-bold gold-text tracking-[0.2em]">EL JIREH</div>
+        <button onclick="showAdminLogin()" class="text-[9px] uppercase tracking-widest text-gray-600 hover:text-gold transition font-bold">Panel Admin</button>
+    </nav>
+
+    <main class="max-w-xl mx-auto px-4">
+        
+        <header class="text-center my-8">
+            <h1 class="text-4xl font-cinzel gold-text mb-2 tracking-tight">Cena de Gala</h1>
+            <p class="text-gray-500 font-light tracking-[0.4em] uppercase text-[11px]">Club Juvenil • Dios Proveerá</p>
+        </header>
+
+        <!-- Sección Nominación (Opcional) -->
+        <section class="glass-card p-6 mb-8 shadow-2xl border-dashed border-gray-800">
+            <h2 class="text-lg font-cinzel gold-text mb-5 flex items-center">
+                <span class="mr-2 text-sm">✨</span> Nominar Candidato <span class="ml-2 text-[10px] text-gray-500 normal-case">(Opcional)</span>
+            </h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[9px] uppercase text-gray-500 mb-2 ml-1 tracking-widest">Nombre y Apellido Completo</label>
+                    <input type="text" id="inputName" placeholder="Escriba nombre aquí..." 
+                           class="w-full bg-black/40 border border-gray-800 rounded-xl p-4 focus:border-gold outline-none transition text-sm">
+                </div>
+                <div>
+                    <label class="block text-[9px] uppercase text-gray-500 mb-2 ml-1 tracking-widest">Categoría del Premio</label>
+                    <select id="inputCat" class="w-full bg-black/40 border border-gray-800 rounded-xl p-4 focus:border-gold outline-none transition text-sm">
+                        <option value="pareja">Mejor Pareja de la Noche</option>
+                        <option value="traje">Mejor Traje de Gala</option>
+                        <option value="vestido">Mejor Vestido de Gala</option>
+                        <option value="guapo">El Joven más Guapo</option>
+                        <option value="guapa">La Joven más Guapa</option>
+                        <option value="chispa">Mejor Actitud / Chispa</option>
+                    </select>
+                </div>
+                <button onclick="handleNomination()" class="btn-primary w-full py-4 rounded-xl mt-2 uppercase tracking-widest text-[11px]">Registrar Candidato</button>
+            </div>
+        </section>
+
+        <!-- Votaciones -->
+        <section class="glass-card p-6 shadow-2xl">
+            <h2 class="text-lg font-cinzel gold-text mb-5 flex items-center">
+                <span class="mr-2 text-sm">🗳️</span> Salón de Votación
+            </h2>
+            
+            <div class="flex overflow-x-auto gap-5 mb-8 pb-3 no-scrollbar border-b border-gray-800/50">
+                <button onclick="setVoteCategory('pareja')" class="cat-btn active pb-2 whitespace-nowrap text-[10px] uppercase tracking-tighter" id="btn-pareja">Pareja</button>
+                <button onclick="setVoteCategory('traje')" class="cat-btn pb-2 whitespace-nowrap text-[10px] uppercase tracking-tighter" id="btn-traje">Traje</button>
+                <button onclick="setVoteCategory('vestido')" class="cat-btn pb-2 whitespace-nowrap text-[10px] uppercase tracking-tighter" id="btn-vestido">Vestido</button>
+                <button onclick="setVoteCategory('guapo')" class="cat-btn pb-2 whitespace-nowrap text-[10px] uppercase tracking-tighter" id="btn-guapo">Guapo</button>
+                <button onclick="setVoteCategory('guapa')" class="cat-btn pb-2 whitespace-nowrap text-[10px] uppercase tracking-tighter" id="btn-guapa">Guapa</button>
+                <button onclick="setVoteCategory('chispa')" class="cat-btn pb-2 whitespace-nowrap text-[10px] uppercase tracking-tighter" id="btn-chispa">Chispa</button>
+            </div>
+
+            <div id="votingList" class="space-y-3">
+                <!-- Se llena mediante JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Admin Login -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-black/95 hidden flex items-center justify-center z-50 backdrop-blur-md">
+        <div class="glass-card p-10 w-80 text-center border-gold/20">
+            <h3 class="font-cinzel gold-text text-lg mb-6 tracking-widest uppercase">Contraseña</h3>
+            <input type="password" id="adminPass" class="w-full bg-black border border-gray-800 rounded-xl p-4 text-center mb-6 outline-none focus:border-gold">
+            <div class="flex flex-col gap-3">
+                <button onclick="checkAdminPass()" class="btn-primary py-3 rounded-xl text-[10px] uppercase font-bold">Acceder</button>
+                <button onclick="closeModals()" class="text-[9px] text-gray-500 uppercase tracking-widest">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel de Administración -->
+    <div id="adminPanel" class="fixed inset-0 bg-[#05070a] z-[60] p-6 hidden overflow-y-auto">
+        <div class="max-w-lg mx-auto pb-20">
+            <div class="flex justify-between items-center mb-10 mt-4 border-b border-gray-900 pb-4">
+                <h2 class="text-2xl font-cinzel gold-text tracking-widest uppercase">Resultados</h2>
+                <button onclick="closeAdminPanel()" class="text-gray-500 text-3xl hover:text-white">&times;</button>
+            </div>
+
+            <div id="adminStats" class="space-y-8">
+                <!-- Se llena mediante JavaScript -->
+            </div>
+
+            <div class="mt-20 pt-10 border-t border-gray-900 text-center">
+                <p class="text-[9px] text-gray-600 uppercase tracking-widest mb-4">Gestión de Datos</p>
+                <button onclick="clearSystemData()" class="text-red-900 py-4 px-6 text-[9px] uppercase tracking-widest hover:text-red-500 transition font-bold italic underline">⚠️ Reiniciar sistema por completo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-white text-black px-8 py-3 rounded-full text-[10px] font-bold shadow-2xl hidden z-[100] uppercase tracking-[0.2em] transition-all">
+        Notificación
+    </div>
+
+    <script>
+        let nominees = JSON.parse(localStorage.getItem('jireh_nominees')) || [];
+        let userVotes = JSON.parse(localStorage.getItem('jireh_user_votes')) || {};
+        let currentCategory = 'pareja';
+
+        const categories = {
+            pareja: "Mejor Pareja",
+            traje: "Mejor Traje",
+            vestido: "Mejor Vestido",
+            guapo: "El más Guapo",
+            guapa: "La más Guapa",
+            chispa: "Mejor Chispa"
+        };
+
+        function save() {
+            localStorage.setItem('jireh_nominees', JSON.stringify(nominees));
+            localStorage.setItem('jireh_user_votes', JSON.stringify(userVotes));
+        }
+
+        function handleNomination() {
+            const nameInput = document.getElementById('inputName');
+            const fullName = nameInput.value.trim();
+            const cat = document.getElementById('inputCat').value;
+            const nameParts = fullName.split(/\s+/);
+            
+            if(nameParts.length < 2) {
+                return showToast("Escriba nombre y apellido completo ⚠️", true);
+            }
+
+            const newNominee = { 
+                id: Date.now() + Math.random(), 
+                name: fullName, 
+                category: cat, 
+                votes: 0 
+            };
+            
+            nominees.push(newNominee);
+            save();
+            nameInput.value = "";
+            showToast("Candidato registrado ✨");
+            renderVotes();
+        }
+
+        function setVoteCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-' + cat).classList.add('active');
+            renderVotes();
+        }
+
+        function renderVotes() {
+            const list = document.getElementById('votingList');
+            list.innerHTML = "";
+            const filtered = nominees.filter(n => n.category === currentCategory);
+            
+            if(filtered.length === 0) {
+                list.innerHTML = `<p class="text-center text-gray-700 py-10 text-[10px] uppercase tracking-widest italic font-medium">No hay candidatos aún</p>`;
+                return;
+            }
+
+            filtered.forEach(n => {
+                const alreadyVoted = userVotes[currentCategory];
+                const isSelected = alreadyVoted === n.id;
+                
+                const card = document.createElement('div');
+                card.className = `flex justify-between items-center p-4 rounded-xl border transition ${isSelected ? 'border-gold bg-gold/5' : 'border-gray-800/50 bg-black/20'}`;
+                
+                card.innerHTML = `
+                    <span class="text-xs font-semibold ${isSelected ? 'gold-text' : 'text-gray-300'}">${n.name}</span>
+                    <button onclick="vote(${n.id})" 
+                            ${alreadyVoted ? 'disabled' : ''}
+                            class="px-5 py-2 rounded-lg text-[9px] uppercase font-bold tracking-widest ${isSelected ? 'bg-gold text-black' : (alreadyVoted ? 'bg-gray-800 text-gray-600' : 'bg-gray-800 text-gray-300 hover:text-white hover:bg-gray-700')}">
+                        ${isSelected ? 'Elegido' : (alreadyVoted ? '---' : 'Votar')}
+                    </button>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function vote(id) {
+            if(userVotes[currentCategory]) return;
+            const nominee = nominees.find(n => n.id === id);
+            if(nominee) {
+                nominee.votes++;
+                userVotes[currentCategory] = id;
+                save();
+                renderVotes();
+                showToast("¡Voto registrado! 🗳️");
+            }
+        }
+
+        function showAdminLogin() { document.getElementById('adminLoginModal').classList.remove('hidden'); }
+        function closeModals() { document.getElementById('adminLoginModal').classList.add('hidden'); }
+        
+        function checkAdminPass() {
+            if(document.getElementById('adminPass').value === '1234') {
+                closeModals();
+                document.getElementById('adminPass').value = "";
+                openAdminPanel();
+            } else {
+                showToast("Contraseña incorrecta ❌", true);
+            }
+        }
+
+        function openAdminPanel() {
+            const panel = document.getElementById('adminPanel');
+            const stats = document.getElementById('adminStats');
+            panel.classList.remove('hidden');
+            stats.innerHTML = "";
+
+            Object.keys(categories).forEach(key => {
+                const catNominees = nominees.filter(n => n.category === key).sort((a,b) => b.votes - a.votes);
+                let html = `
+                    <div class="glass-card p-6 border-white/5 bg-black/40">
+                        <h3 class="gold-text font-cinzel text-[10px] mb-4 border-b border-gray-800 pb-2 tracking-[0.2em] uppercase">${categories[key]}</h3>
+                        <div class="space-y-4">
+                `;
+                if(catNominees.length === 0) {
+                    html += `<p class="text-[9px] text-gray-700 italic">Sin datos</p>`;
+                } else {
+                    catNominees.forEach(n => {
+                        html += `
+                            <div class="flex justify-between items-center">
+                                <span class="text-[11px] font-bold text-gray-200">${n.name}</span>
+                                <span class="text-[9px] text-gold font-bold uppercase tracking-widest">${n.votes} Votos</span>
+                            </div>
+                        `;
+                    });
+                }
+                html += `</div></div>`;
+                stats.innerHTML += html;
+            });
+        }
+
+        function closeAdminPanel() { document.getElementById('adminPanel').classList.add('hidden'); }
+
+        function clearSystemData() {
+            if(confirm("¿Seguro que deseas reiniciar todo? Esto borrará candidatos y votos por igual.")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function showToast(text, error = false) {
+            const t = document.getElementById('toast');
+            t.innerText = text;
+            t.className = `fixed bottom-8 left-1/2 -translate-x-1/2 px-8 py-3 rounded-full text-[9px] font-bold shadow-2xl z-[100] uppercase tracking-widest transition-all ${error ? 'bg-red-900 text-white' : 'bg-white text-black'}`;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3000);
+        }
+
+        setVoteCategory('pareja');
+    </script>
+</body>
+</html>
